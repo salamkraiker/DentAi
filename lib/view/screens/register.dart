@@ -9,20 +9,16 @@ class DentalRegisterScreen extends StatelessWidget {
     return Scaffold(
       body: Stack(
         children: [
-          // الصورة كخلفية تغطي الشاشة بالكامل
           Positioned.fill(
             child: Image.asset(
               "lib/assets/images/robot.jpg",
               fit: BoxFit.cover,
             ),
           ),
-          // طبقة تغطية شفافة
           Container(color: Colors.black.withOpacity(0.3)),
-
-          // واجهة تسجيل الدخول
           Center(
             child: Container(
-              width: MediaQuery.of(context).size.width * 0.9,
+              width: MediaQuery.of(context).size.width * 0.7,
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 color: Colors.grey.shade100.withOpacity(0.5),
