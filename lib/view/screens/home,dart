@@ -10,7 +10,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool showPatients = false;
-  List<String> patients = ['Kareem', 'Marla', 'Maya', 'Yamani', 'Sa'];
+  List<String> patients = ['Kareem', 'Marla', 'Maya', 'Yamani', 'Salam'];
   String searchQuery = '';
   ThemeMode _themeMode = ThemeMode.light;
   @override
