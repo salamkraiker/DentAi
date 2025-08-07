@@ -1,8 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:untitled/view/screens/login.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class DentalRegisterScreen extends StatelessWidget {
+class DentalRegisterScreen extends StatefulWidget {
   const DentalRegisterScreen({super.key});
+
+  @override
+  State<DentalRegisterScreen> createState() => _DentalRegisterScreenState();
+}
+
+class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
+  final nameController = TextEditingController();
+  final phoneController = TextEditingController();
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  final confirmPasswordController = TextEditingController();
+
+  Future<void> _registerUser() async {
+    final name = nameController.text.trim();
+    final phone = phoneController.text.trim();
+    final email = emailController.text.trim();
+    final password = passwordController.text.trim();
+    final confirmPassword = confirmPasswordController.text.trim();
+
+    if (name.isEmpty || phone.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Please fill in all fields.")),
+      );
+      return;
+    }
+
+    if (password != confirmPassword) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Passwords don't match!")),
+      );
+      return;
+    }
+
+    final response = await http.post(
+      Uri.parse('http://127.0.0.1:8000/user_api/register/'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({
+        "name": name,
+        "phone": phone,
+        "email": email,
+        "password": password,
+        "confirm_password": confirmPassword,
+      }),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (context) => const DentalLoginScreen()),
+      );
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Registration failed: ${response.body}')),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +94,6 @@ class DentalRegisterScreen extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Logo and title
                     SizedBox(
                       height: 120,
                       width: 120,
@@ -92,35 +149,39 @@ class DentalRegisterScreen extends StatelessWidget {
                       icon: Icons.person,
                       hint: 'Full Name',
                       obscureText: false,
+                      controller: nameController,
                     ),
                     const SizedBox(height: 16),
                     _buildInputField(
                       icon: Icons.phone,
                       hint: 'Phone Number',
                       obscureText: false,
+                      controller: phoneController,
                     ),
                     const SizedBox(height: 16),
                     _buildInputField(
-                      icon: Icons.email_outlined,
+                      icon: Icons.email,
                       hint: 'Email',
                       obscureText: false,
+                      controller: emailController,
+                    ),
+                    const SizedBox(height: 16),
+                    _buildInputField(
+                      icon: Icons.lock,
+                      hint: 'Password',
+                      obscureText: true,
+                      controller: passwordController,
                     ),
                     const SizedBox(height: 16),
                     _buildInputField(
                       icon: Icons.lock_outline,
-                      hint: 'Password',
+                      hint: 'Confirm Password',
                       obscureText: true,
+                      controller: confirmPasswordController,
                     ),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
-                      onPressed: () {
-                        // Navigate to Register Screen
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => const DentalLoginScreen()),
-                        );
-                      },
+                      onPressed: _registerUser,
                       icon: const Icon(
                         Icons.app_registration,
                         color: Colors.white,
@@ -147,7 +208,6 @@ class DentalRegisterScreen extends StatelessWidget {
                       children: [
                         TextButton.icon(
                           onPressed: () {
-                            // Navigate to Login Screen
                             Navigator.pop(context);
                           },
                           icon: const Icon(Icons.login, size: 14),
@@ -170,12 +230,14 @@ Widget _buildInputField({
   required IconData icon,
   required String hint,
   required bool obscureText,
+  required TextEditingController controller,
 }) {
   return TextField(
+    controller: controller,
     obscureText: obscureText,
     style: const TextStyle(color: Colors.black),
     decoration: InputDecoration(
-      prefixIcon: Icon(icon, color: Color(0xFF1A6B7A)),
+      prefixIcon: Icon(icon, color: const Color(0xFF1A6B7A)),
       hintText: hint,
       filled: true,
       fillColor: Colors.transparent,

@@ -32,7 +32,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-
+  dotted_border: ^2.0.0
+  file_picker: ^8.3.2
+  http: ^1.4.0
+  flutter_svg: ^2.0.7
+  get_storage: ^2.1.1
+  intl: ^0.18.1
+  uuid: ^3.0.7
   shared_preferences: ^2.2.2
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -47,7 +53,7 @@ dev_dependencies:
   # activated in the `analysis_options.yaml` file located at the root of your
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
-  flutter_lints: ^2.0.0
+  flutter_lints: ^4.0.0
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -62,9 +68,13 @@ flutter:
 
   # To add assets to your application, add an assets section, like this:
   assets:
+
       - lib/assets/images/robot.jpg
       - lib/assets/images/ai_tooth.jpg
       - lib/assets/images/data_security.jpg
+      - lib/assets/images/
+
+
   #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see

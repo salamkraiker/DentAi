@@ -1,9 +1,28 @@
 import 'package:flutter/material.dart';
-import 'package:untitled/view/screens/home,dart';
+import 'package:untitled/view/screens/home.dart';
 import 'package:untitled/view/screens/register.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class DentalLoginScreen extends StatelessWidget {
+import '../../services/api_service.dart';
+
+class DentalLoginScreen extends StatefulWidget {
   const DentalLoginScreen({super.key});
+
+  @override
+  State<DentalLoginScreen> createState() => _DentalLoginScreenState();
+}
+
+class _DentalLoginScreenState extends State<DentalLoginScreen> {
+  final TextEditingController _emailController = TextEditingController();
+  final TextEditingController _passwordController = TextEditingController();
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -90,24 +109,54 @@ class DentalLoginScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     _buildInputField(
+                      controller: _emailController,
                       icon: Icons.email_outlined,
                       hint: 'Email',
                       obscureText: false,
                     ),
                     const SizedBox(height: 16),
                     _buildInputField(
+                      controller: _passwordController,
                       icon: Icons.lock_outline,
                       hint: 'Password',
                       obscureText: true,
                     ),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                              builder: (context) => const HomeScreen()),
-                        );
+                      onPressed: () async {
+                        final email = _emailController.text.trim();
+                        final password = _passwordController.text;
+
+                        try {
+                          final response = await ApiService.login(email, password);
+                          if (!context.mounted) return;
+
+                          final token = response['token'];
+                          print('Token from UI after login: $token');
+
+                          Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(builder: (context) =>  HomeScreen(isDarkMode: false,
+                              onThemeChanged: (bool ) {  },)),
+                          );
+                        } catch (e) {
+                          print('Login error: $e');
+                          if (!context.mounted) return;
+
+                          showDialog(
+                            context: context,
+                            builder: (context) => AlertDialog(
+                              title: const Text('Login Failed'),
+                              content: const Text('Check your email and password.'),
+                              actions: [
+                                TextButton(
+                                  onPressed: () => Navigator.pop(context),
+                                  child: const Text('OK'),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
                       },
                       icon: const Icon(
                         Icons.login,
@@ -135,19 +184,21 @@ class DentalLoginScreen extends StatelessWidget {
                       children: [
                         TextButton.icon(
                           onPressed: () {
-                            // Navigate to Register Screen
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                  builder: (context) =>
-                                      const DentalRegisterScreen()),
+                                builder: (context) =>
+                                const DentalRegisterScreen(),
+                              ),
                             );
                           },
                           icon: const Icon(Icons.person_add_alt, size: 14),
                           label: const Text('Create account'),
                         ),
                         TextButton.icon(
-                          onPressed: () {},
+                          onPressed: () {
+                            // forgot password logic here
+                          },
                           icon: const Icon(Icons.vpn_key, size: 14),
                           label: const Text('Forgot password'),
                         ),
@@ -165,11 +216,13 @@ class DentalLoginScreen extends StatelessWidget {
 }
 
 Widget _buildInputField({
+  required TextEditingController controller,
   required IconData icon,
   required String hint,
   required bool obscureText,
 }) {
   return TextField(
+    controller: controller,
     obscureText: obscureText,
     style: const TextStyle(color: Colors.black),
     decoration: InputDecoration(
