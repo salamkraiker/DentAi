@@ -68,7 +68,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
- /* Future<void> fetchPatients() async {
+  /* Future<void> fetchPatients() async {
     try {
       final fetchedPatients = await ApiService.fetchPatients();
       setState(() {
@@ -247,9 +247,9 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       case 'language':
         return LanguageContent(
-          currentLanguage: 'English',
-          onLanguageChanged: (String value) {  }
-          );
+            currentLanguage: 'English',
+            onLanguageChanged: (String value) {  }
+        );
       case 'about':
         return AboutContent();
       default:
@@ -303,6 +303,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.home_outlined,
                   activeIcon: Icons.home,
                   label: 'Home',
+                  isActive: selectedSection == 'home',
                   onTap: () {
                     setState(() {
                       selectedSection = 'home';
@@ -311,7 +312,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 const SizedBox(height: 24),
-                _SidebarButton(
+            /*    _SidebarButton(
                   icon: Icons.filter_frames,
                   activeIcon: Icons.file_copy_outlined,
                   label: 'Patients',
@@ -321,8 +322,8 @@ class _HomeScreenState extends State<HomeScreen> {
                       selectedPatient = null;
                     });
                   },
-                ),
-                _SidebarButton(
+                ),*/
+           /*     _SidebarButton(
                   icon: Icons.person_add_outlined,
                   activeIcon: Icons.person_add,
                   label: 'Add',
@@ -335,12 +336,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   },
 
-                ),
+                ),*/
                 const SizedBox(height: 24),
                 _SidebarButton(
                   icon: Icons.settings_outlined,
                   activeIcon: Icons.settings,
                   label: 'Settings',
+                  isActive: selectedSection == 'settings',
                   onTap: () {
                     setState(() {
                       selectedSection = 'settings';
@@ -353,6 +355,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   icon: Icons.logout_outlined,
                   activeIcon: Icons.logout,
                   label: 'Logout',
+                  isActive: selectedSection == 'logout',
                   onTap: () {
                     showDialog(
                       context: context,
@@ -628,7 +631,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   padding: const EdgeInsets.all(100),
                   child: selectedSection == 'settings'
                       ? buildSettingsContent(
-                  
+
                   ) : (selectedPatient == null
                       ? Column(
                     children: [
@@ -690,7 +693,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   )
-                     // : PatientDetailsScreen(patient: selectedPatient!)
+                  // : PatientDetailsScreen(patient: selectedPatient!)
                       : PatientDetailsScreen(
                     patient: selectedPatient!,
                     onPatientDeleted: () {
@@ -768,12 +771,14 @@ class _SidebarButton extends StatefulWidget {
   final IconData icon;
   final IconData activeIcon;
   final String label;
+  final bool isActive; // إضافة متغير لتتبع حالة النشاط
   final VoidCallback onTap;
 
   const _SidebarButton({
     required this.icon,
     required this.activeIcon,
     required this.label,
+    required this.isActive,
     required this.onTap,
   });
 
@@ -787,7 +792,16 @@ class _SidebarButtonState extends State<_SidebarButton> {
 
   @override
   Widget build(BuildContext context) {
-    const Color activeColor = Color(0xFF5CE1E6);
+    Color getButtonColor() {
+      if (widget.isActive) {
+        return const Color(0xFF07BBBB);
+      } else if (_isHovered || _isPressed) {
+        return const Color(0xFF5CE1E6);
+      }
+      return const Color(0xFF5CE1E6);
+    }
+
+    final buttonColor = getButtonColor();
 
     return MouseRegion(
       onEnter: (_) => setState(() => _isHovered = true),
@@ -801,21 +815,28 @@ class _SidebarButtonState extends State<_SidebarButton> {
         onTapCancel: () => setState(() => _isPressed = false),
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(8),
+            color: widget.isActive
+                ? Colors.white.withOpacity(0.2)
+                : Colors.transparent,
+          ),
           child: Column(
             children: [
               Icon(
-                _isHovered || _isPressed ? widget.activeIcon : widget.icon,
+                widget.isActive || _isHovered || _isPressed
+                    ? widget.activeIcon
+                    : widget.icon,
                 size: 24,
-                color: activeColor,
+                color: buttonColor,
               ),
               const SizedBox(height: 4),
               Text(
                 widget.label,
                 style: TextStyle(
                   fontSize: 12,
-                  color: _isHovered || _isPressed
-                      ? activeColor
-                      : const Color(0xFF5CE1E6),
+                  color: buttonColor,
+                  fontWeight: widget.isActive ? FontWeight.bold : FontWeight.normal,
                 ),
               ),
             ],

@@ -351,7 +351,7 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
                     icon: const Icon(Icons.upload_file),
                     label: const Text('Upload Image and Data'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF5CE1E6),
+                      backgroundColor: const Color(0xFF07BBBB),
                       padding:
                       const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                       textStyle: const TextStyle(

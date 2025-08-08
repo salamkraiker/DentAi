@@ -215,7 +215,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                 icon: const Icon(Icons.edit, size: 18, color: Colors.white),
                 label: const Text("Edit profile", style: TextStyle(color: Colors.white)),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF1A6B7A),
+                  backgroundColor: const Color(0xFF07BBBB),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 ),
@@ -347,7 +347,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                       child: diagnosis.xrayImagePath != null
                           ? IconButton(
-                        icon: Icon(Icons.image, color: Colors.blue),
+                        icon: Icon(Icons.image, color: Color(0xFF07BBBB)),
                         onPressed: () => _showXrayImage(diagnosis.xrayImagePath!),
                       )
                           : IconButton(
@@ -370,7 +370,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
             label: const Text("Add Diagnosis",style: TextStyle(color: Colors.white,
               fontWeight: FontWeight.bold, ) ),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1A6B7A),
+              backgroundColor: const Color(0xFF07BBBB),
 
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -386,7 +386,6 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
   ];
 
   Widget _buildXraysTab() {
-    // جمع جميع صور الأشعة من التشخيصات
     final xrayImages = currentPatient.diagnoses
         .where((d) => d.xrayImagePath != null)
         .map((d) => d.xrayImagePath!)
@@ -416,7 +415,6 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
             );
 
             if (newImagePath != null) {
-              // إنشاء تشخيص جديد لهذه الصورة
               final newDiagnosis = Diagnosis(
                 id: uuid.v4(),
                 patientId: currentPatient.id,
@@ -433,7 +431,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
             }
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF5CE1E6),
+            backgroundColor: const Color(0xFF07BBBB),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
@@ -541,7 +539,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF5CE1E6),
+              backgroundColor: const Color(0xFF07BBBB),
               padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),

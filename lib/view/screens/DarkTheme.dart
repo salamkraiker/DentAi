@@ -22,7 +22,7 @@ class DarkThemeContent extends StatelessWidget {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Colors.teal,
+              color: Color(0xFF07BBBB),
             ),
           ),
           const SizedBox(height: 20),

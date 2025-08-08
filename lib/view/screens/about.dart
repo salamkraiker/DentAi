@@ -12,7 +12,7 @@ class AboutContent extends StatelessWidget {
         children: const [
           Text(
             'About DentAI',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.teal),
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF07BBBB)),
           ),
           SizedBox(height: 20),
           Text(
