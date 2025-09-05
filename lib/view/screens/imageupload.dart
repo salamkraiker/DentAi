@@ -4,10 +4,19 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:dotted_border/dotted_border.dart';
-
+import 'package:image/image.dart' as img;
 import '../../services/local_storage.dart';
+import '../../assets/l10n/app_localizations.dart'; // تأكد من إضافة هذا الاستيراد
 
 class DentalImageUploadPage extends StatefulWidget {
+  final Function(Map<String, dynamic>) onAnalysisComplete;
+  final Map<String, dynamic>? initialPatientData;
+
+  DentalImageUploadPage({
+    required this.onAnalysisComplete,
+    this.initialPatientData,
+  });
+
   @override
   _DentalImageUploadPageState createState() => _DentalImageUploadPageState();
 }
@@ -16,14 +25,37 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
   Uint8List? _imageData;
   String? _uploadResult;
   bool _isLoading = false;
-  String? _selectedGender;
   String _patientNotes = '';
-  String? _selectedAge;
+  Uint8List? _analyzedImage;
+  String? _diagnosisResult;
 
   final _patientNameController = TextEditingController();
-  final _patientIdController = TextEditingController();
 
-  void _pickImage() {
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedData();
+  }
+
+  // تحميل البيانات المحفوظة مسبقاً
+  void _loadSavedData() {
+    if (widget.initialPatientData != null) {
+      _patientNameController.text = widget.initialPatientData!['name'] ?? '';
+      _patientNotes = widget.initialPatientData!['info'] ?? '';
+      _imageData = widget.initialPatientData!['imageData'];
+    }
+  }
+
+  // حفظ البيانات الحالية
+  Map<String, dynamic> _getCurrentData() {
+    return {
+      'name': _patientNameController.text,
+      'info': _patientNotes,
+      'imageData': _imageData,
+    };
+  }
+
+  void _pickImage() async {
     final html.FileUploadInputElement uploadInput = html.FileUploadInputElement();
     uploadInput.accept = 'image/*';
     uploadInput.click();
@@ -43,19 +75,48 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
     });
   }
 
+  Future<Map<String, dynamic>> _analyzeImage() async {
+    if (_imageData == null) return {};
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      // محاكاة للاتصال بنموذج الذكاء الاصطناعي
+      await Future.delayed(const Duration(seconds: 3));
+
+      // محاكاة لإنشاء صورة مع التحديدات
+      Uint8List? analyzedImage;
+
+      // استخدام الترجمة للنتيجة
+      String diagnosisResult = AppLocalizations.of(context)!.translate('diagnosis_result');
+
+      return {
+        'originalImage': _imageData!,
+        'analyzedImage': analyzedImage,
+        'diagnosis': diagnosisResult
+      };
+    } catch (e) {
+      print('Error analyzing image: $e');
+      return {};
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
   Future<void> _uploadImage() async {
     if (_imageData == null) {
       setState(() {
-        _uploadResult = 'Please select an image first.';
+        _uploadResult = AppLocalizations.of(context)!.translate('please_select_image');
       });
       return;
     }
-    if (_patientNameController.text.isEmpty ||
-        _patientIdController.text.isEmpty ||
-        _selectedGender == null ||
-        _selectedAge == null) {
+    if (_patientNameController.text.isEmpty) {
       setState(() {
-        _uploadResult = 'Please fill all patient information fields.';
+        _uploadResult = AppLocalizations.of(context)!.translate('please_enter_patient_name');
       });
       return;
     }
@@ -71,34 +132,41 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
 
     if (token == null) {
       setState(() {
-        _uploadResult = 'Error: User is not logged in.';
+        _uploadResult = AppLocalizations.of(context)!.translate('error_not_logged_in');
       });
       return;
     }
 
     request.headers['Authorization'] = 'Token $token';
 
-
     request.files.add(
       http.MultipartFile.fromBytes('image', _imageData!, filename: 'upload.jpg'),
     );
 
     request.fields['name'] = _patientNameController.text.trim();
-    request.fields['patient_id'] = _patientIdController.text.trim();
-    request.fields['age'] = _selectedAge!.trim();
-    request.fields['gender'] = _selectedGender!.trim();
     request.fields['info'] = _patientNotes.trim();
 
     try {
       final response = await request.send();
       final responseBody = await response.stream.bytesToString();
 
-      setState(() {
-        _uploadResult = responseBody;
-      });
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        final result = await _analyzeImage();
+
+        result['patientData'] = _getCurrentData();
+
+        widget.onAnalysisComplete(result);
+
+        // مسح البيانات بعد الإرسال الناجح
+        // _clearForm();
+      } else {
+        setState(() {
+          _uploadResult = '${AppLocalizations.of(context)!.translate('upload_failed')}: $responseBody';
+        });
+      }
     } catch (e) {
       setState(() {
-        _uploadResult = 'Upload failed: $e';
+        _uploadResult = '${AppLocalizations.of(context)!.translate('upload_failed')}: $e';
       });
     } finally {
       setState(() {
@@ -107,10 +175,18 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
     }
   }
 
+  // مسح النموذج بعد الإرسال الناجح
+  void _clearForm() {
+    setState(() {
+      _patientNameController.clear();
+      _patientNotes = '';
+      _imageData = null;
+    });
+  }
+
   @override
   void dispose() {
     _patientNameController.dispose();
-    _patientIdController.dispose();
     super.dispose();
   }
 
@@ -119,7 +195,7 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
     String _parseAnalysisResult(String responseText) {
       try {
         final decoded = jsonDecode(responseText);
-        return decoded['analysis'] ?? 'No analysis result.';
+        return decoded['analysis'] ?? AppLocalizations.of(context)!.translate('no_analysis_result');
       } catch (e) {
         return responseText;
       }
@@ -157,18 +233,18 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
                             borderRadius: BorderRadius.circular(5),
                           ),
                         ),
-                        child: const Text(
-                          'Select Image',
-                          style: TextStyle(
+                        child: Text(
+                          AppLocalizations.of(context)!.translate('select_image'),
+                          style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Upload dental radiographs and analyze them\nfor cavities, bone loss, and more.',
-                        style: TextStyle(
+                      Text(
+                        AppLocalizations.of(context)!.translate('upload_dental_radiographs'),
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                           color: Colors.black45,
@@ -207,10 +283,11 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
 
                   ElevatedButton(
                     onPressed: _pickImage,
-                    child: const Text('Select Another Image'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: const Color(0xFF5CE1E6),
+                      foregroundColor: Colors.white,
                     ),
+                    child: Text(AppLocalizations.of(context)!.translate('select_another_image')),
                   ),
 
                   const SizedBox(height: 24),
@@ -226,115 +303,48 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Enter your patient information:',
-                          style: TextStyle(
+                        Text(
+                          AppLocalizations.of(context)!.translate('enter_patient_info'),
+                          style: const TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 16,
+                            color: Color(0xFF07BBBB),
                           ),
                         ),
                         const SizedBox(height: 16),
 
                         TextField(
                           controller: _patientNameController,
-                          decoration: const InputDecoration(
-                            labelText: 'Name',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context)!.translate('patient_name'),
                             filled: true,
-                            fillColor: Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(),
+                            fillColor: const Color(0xFFF5F5F5),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Color(0xFF5CE1E6)),
+                            ),
                           ),
                         ),
-                        const SizedBox(height: 10),
 
-                        TextField(
-                          controller: _patientIdController,
-                          decoration: const InputDecoration(
-                            labelText: 'Patient ID',
-                            filled: true,
-                            fillColor: Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(),
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-
-                        const Text("Gender:"),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Radio<String>(
-                              value: 'female',
-                              groupValue: _selectedGender,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedGender = value;
-                                });
-                              },
-                            ),
-                            const Text('female'),
-                            const SizedBox(width: 20),
-                            Radio<String>(
-                              value: 'male',
-                              groupValue: _selectedGender,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedGender = value;
-                                });
-                              },
-                            ),
-                            const Text('male'),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-
-                        const Text("Age Group:"),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Radio<String>(
-                              value: 'child',
-                              groupValue: _selectedAge,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedAge = value;
-                                });
-                              },
-                            ),
-                            const Text('child'),
-                            const SizedBox(width: 20),
-                            Radio<String>(
-                              value: 'teen',
-                              groupValue: _selectedAge,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedAge = value;
-                                });
-                              },
-                            ),
-                            const Text('teen'),
-                            const SizedBox(width: 20),
-                            Radio<String>(
-                              value: 'adult',
-                              groupValue: _selectedAge,
-                              onChanged: (value) {
-                                setState(() {
-                                  _selectedAge = value;
-                                });
-                              },
-                            ),
-                            const Text('adult'),
-                          ],
-                        ),
                         const SizedBox(height: 16),
 
                         TextField(
                           maxLines: 4,
-                          decoration: const InputDecoration(
-                            labelText: 'Additional information:',
-                            hintText:
-                            'Please share any relevant details or specific concerns about the scan, such as symptoms...',
+                          decoration: InputDecoration(
+                            labelText: AppLocalizations.of(context)!.translate('additional_info'),
+                            hintText: AppLocalizations.of(context)!.translate('additional_info_hint'),
                             filled: true,
-                            fillColor: Color(0xFFF5F5F5),
-                            border: OutlineInputBorder(),
+                            fillColor: const Color(0xFFF5F5F5),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(8),
+                              borderSide: const BorderSide(color: Color(0xFF5CE1E6)),
+                            ),
                           ),
                           onChanged: (value) {
                             _patientNotes = value;
@@ -346,31 +356,65 @@ class _DentalImageUploadPageState extends State<DentalImageUploadPage> {
 
                   const SizedBox(height: 24),
 
-                  ElevatedButton.icon(
-                    onPressed: _uploadImage,
-                    icon: const Icon(Icons.upload_file),
-                    label: const Text('Upload Image and Data'),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF07BBBB),
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                      textStyle: const TextStyle(
-                          fontSize: 16, fontWeight: FontWeight.bold),
-                    ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      ElevatedButton.icon(
+                        onPressed: _uploadImage,
+                        icon: const Icon(Icons.upload_file),
+                        label: Text(AppLocalizations.of(context)!.translate('upload_image_and_data')),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF07BBBB),
+                          foregroundColor: Colors.white,
+                          padding:
+                          const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                          textStyle: const TextStyle(
+                              fontSize: 16, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 16),
+                      ElevatedButton(
+                        onPressed: _clearForm,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.grey,
+                          foregroundColor: Colors.white,
+                        ),
+                        child: Text(AppLocalizations.of(context)!.translate('clear_form')),
+                      ),
+                    ],
                   ),
                 ],
               ),
 
             const SizedBox(height: 24),
 
+            if (_isLoading)
+              const CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF07BBBB)),
+              ),
+
             if (_uploadResult != null)
-              Text(
-                'Analysis Result: ${_parseAnalysisResult(_uploadResult!)}',
-                style: TextStyle(
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
                   color: _uploadResult!.toLowerCase().contains('failed')
-                      ? Colors.red
-                      : Colors.green.shade700,
-                  fontWeight: FontWeight.w600,
+                      ? Colors.red.shade50
+                      : Colors.green.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: _uploadResult!.toLowerCase().contains('failed')
+                        ? Colors.red.shade200
+                        : Colors.green.shade200,
+                  ),
+                ),
+                child: Text(
+                  _parseAnalysisResult(_uploadResult!),
+                  style: TextStyle(
+                    color: _uploadResult!.toLowerCase().contains('failed')
+                        ? Colors.red.shade700
+                        : Colors.green.shade700,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
           ],

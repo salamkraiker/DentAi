@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:uuid/uuid.dart';
+import '../../assets/l10n/app_localizations.dart';
 import '../../models/patient.dart';
 import '../../services/api_service.dart';
 import 'edit_patient_screen.dart';
 import 'imageupload.dart';
+
 class PatientDetailsScreen extends StatefulWidget {
   final Patient patient;
   final VoidCallback onPatientDeleted;
@@ -15,48 +17,47 @@ class PatientDetailsScreen extends StatefulWidget {
     required this.patient,
     required this.onPatientDeleted,
     required this.onPatientUpdated,
-
   });
+
   @override
   State<PatientDetailsScreen> createState() => _PatientDetailsScreenState();
-
 }
 
 class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
   late Patient currentPatient;
   final Uuid uuid = Uuid();
-
-
+  final TextEditingController _noteController = TextEditingController();
 
   void _confirmDelete(BuildContext context) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Delete patient'),
-        content: Text('Are you sure you want to delete?'),
+        title: Text(AppLocalizations.of(context)!.translate('delete_patient')),
+        content: Text(AppLocalizations.of(context)!.translate('confirm_delete_patient')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text('cancel'),
+            child: Text(AppLocalizations.of(context)!.translate('cancel')),
           ),
           TextButton(
             onPressed: () async {
               Navigator.pop(ctx);
               try {
                 await ApiService.deletePatient(currentPatient.id.toString());
-                widget.onPatientDeleted(); // التصحيح هنا
+                widget.onPatientDeleted();
               } catch (e) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
-                  SnackBar(content: Text('failed to delete patient: $e')),
+                  SnackBar(content: Text('${AppLocalizations.of(context)!.translate('failed_to_delete_patient')}: $e')),
                 );
               }
             },
-            child: Text('delete', style: TextStyle(color: Colors.red)),
+            child: Text(AppLocalizations.of(context)!.translate('delete'), style: const TextStyle(color: Colors.red)),
           ),
         ],
       ),
     );
   }
+
   void _navigateToEditScreen() async {
     final updatedPatient = await Navigator.push<Patient>(
       context,
@@ -73,11 +74,10 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       widget.onPatientUpdated(updatedPatient);
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Patient profile updated")),
+        SnackBar(content: Text(AppLocalizations.of(context)!.translate('patient_profile_updated'))),
       );
     }
   }
-
 
   void _showAddDiagnosisDialog() {
     final TextEditingController diagnosisController = TextEditingController();
@@ -86,16 +86,16 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       context: context,
       builder: (_) {
         return AlertDialog(
-          title: const Text("Add Diagnosis"),
+          title: Text(AppLocalizations.of(context)!.translate('add_diagnosis')),
           content: TextField(
             controller: diagnosisController,
-            decoration: const InputDecoration(labelText: "Diagnosis"),
+            decoration: InputDecoration(labelText: AppLocalizations.of(context)!.translate('diagnosis')),
             maxLines: 3,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text("Cancel"),
+              child: Text(AppLocalizations.of(context)!.translate('cancel')),
             ),
             ElevatedButton(
               onPressed: () async {
@@ -121,18 +121,20 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                 }
               },
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF5CE1E6)),
-              child: const Text("Add"),
+              child: Text(AppLocalizations.of(context)!.translate('add')),
             ),
           ],
         );
       },
     );
   }
+
   @override
   void initState() {
     super.initState();
     currentPatient = widget.patient;
   }
+
   @override
   void didUpdateWidget(covariant PatientDetailsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -142,9 +144,9 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       });
     }
   }
+
   @override
   Widget build(BuildContext context) {
-
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24.0),
       child: Column(
@@ -166,10 +168,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     color: Colors.white,
                   ),
                 ),
-
               ),
-
-
               const SizedBox(width: 20),
               Expanded(
                 child: Column(
@@ -182,38 +181,23 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                         fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 12),
                     Row(
                       children: [
-                        Text(currentPatient.gender ?? 'N/A', style: TextStyle(color: Colors.grey[700])),
-                        const SizedBox(width: 16),
-                        Text(currentPatient.age ?? 'N/A', style: TextStyle(color: Colors.grey[700])),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    if (currentPatient.info != null && currentPatient.info!.isNotEmpty)
-                      Text(
-                        currentPatient.info!,
-                        style: TextStyle(color: Colors.grey[600], fontStyle: FontStyle.italic),
-                      ),
-                    const SizedBox(height: 6),
-                    Row(
-                      children: [
-                        const Text("Patient ID: ", style: TextStyle(color: Colors.grey)),
+                        Text("${AppLocalizations.of(context)!.translate('patient_id')}: ", style: const TextStyle(color: Colors.grey)),
                         Text(currentPatient.id, style: TextStyle(color: Colors.grey[700])),
                         const SizedBox(width: 20),
-                        const Text("Last visit: ", style: TextStyle(color: Colors.grey)),
+                        Text("${AppLocalizations.of(context)!.translate('last_visit')}: ", style: const TextStyle(color: Colors.grey)),
                         Text(currentPatient.createdAt, style: TextStyle(color: Colors.grey[700])),
                       ],
                     ),
                   ],
                 ),
               ),
-
               ElevatedButton.icon(
                 onPressed: _navigateToEditScreen,
                 icon: const Icon(Icons.edit, size: 18, color: Colors.white),
-                label: const Text("Edit profile", style: TextStyle(color: Colors.white)),
+                label: Text(AppLocalizations.of(context)!.translate('edit_profile'), style: const TextStyle(color: Colors.white)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF07BBBB),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -222,30 +206,28 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
               ),
               const SizedBox(width: 10),
               IconButton(
-                icon: Icon(Icons.delete),
+                icon: const Icon(Icons.delete),
                 onPressed: () => _confirmDelete(context),
               ),
             ],
           ),
           const SizedBox(height: 36),
-
           DefaultTabController(
             length: 3,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const TabBar(
+                TabBar(
                   labelColor: Colors.black,
                   unselectedLabelColor: Colors.grey,
-                  indicatorColor:  Color(0xFF5CE1E6),
+                  indicatorColor: const Color(0xFF5CE1E6),
                   tabs: [
-                    Tab(text: "Diagnoses"),
-                    Tab(text: "X-Rays"),
-                    Tab(text: "Notes"),
+                    Tab(text: AppLocalizations.of(context)!.translate('diagnoses')),
+                    Tab(text: AppLocalizations.of(context)!.translate('xrays')),
+                    Tab(text: AppLocalizations.of(context)!.translate('notes')),
                   ],
                 ),
                 const SizedBox(height: 20),
-
                 SizedBox(
                   height: 320,
                   child: TabBarView(
@@ -263,11 +245,6 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       ),
     );
   }
-
-  List<List<String>> diagnoses = [
-    ["05/15/2025", "Cavity"],
-    ["04/01/2025", "Advanced caries"],
-  ];
 
   Widget _buildDiagnosesTab() {
     return Column(
@@ -287,7 +264,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
               2: FlexColumnWidth(0.5),
             },
             children: [
-              const TableRow(
+              TableRow(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     colors: [
@@ -297,16 +274,17 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                ),                children: [
+                ),
+                children: [
                   Padding(
-                    padding: EdgeInsets.all(12.0),
-                    child: Text("Date", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                    padding: const EdgeInsets.all(12.0),
+                    child: Text(AppLocalizations.of(context)!.translate('date'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
                   ),
                   Padding(
-                    padding: EdgeInsets.all(12.0),
-                    child: Text("Diagnosis", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
+                    padding: const EdgeInsets.all(12.0),
+                    child: Text(AppLocalizations.of(context)!.translate('diagnosis'), style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
                   ),
-                  Padding(
+                  const Padding(
                     padding: EdgeInsets.all(12.0),
                     child: Icon(Icons.image, color: Colors.white),
                   ),
@@ -317,14 +295,14 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                   children: [
                     Padding(
                       padding: const EdgeInsets.all(16.0),
-                      child: Text("No diagnoses", style: TextStyle(color: Colors.grey)),
+                      child: Text(AppLocalizations.of(context)!.translate('no_diagnoses'), style: TextStyle(color: Colors.grey)),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
+                    const Padding(
+                      padding: EdgeInsets.all(16.0),
                       child: Text(""),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.all(16.0),
+                    const Padding(
+                      padding: EdgeInsets.all(16.0),
                       child: Text(""),
                     ),
                   ],
@@ -347,11 +325,11 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
                       padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                       child: diagnosis.xrayImagePath != null
                           ? IconButton(
-                        icon: Icon(Icons.image, color: Color(0xFF07BBBB)),
+                        icon: const Icon(Icons.image, color: Color(0xFF07BBBB)),
                         onPressed: () => _showXrayImage(diagnosis.xrayImagePath!),
                       )
                           : IconButton(
-                        icon: Icon(Icons.add_photo_alternate, color: Colors.grey),
+                        icon: const Icon(Icons.add_photo_alternate, color: Colors.grey),
                         onPressed: () => _attachXrayToDiagnosis(diagnosis),
                       ),
                     ),
@@ -367,11 +345,9 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
           child: ElevatedButton.icon(
             onPressed: _showAddDiagnosisDialog,
             icon: const Icon(Icons.add, size: 18, color: Colors.white),
-            label: const Text("Add Diagnosis",style: TextStyle(color: Colors.white,
-              fontWeight: FontWeight.bold, ) ),
+            label: Text(AppLocalizations.of(context)!.translate('add_diagnosis'), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFF07BBBB),
-
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
@@ -380,10 +356,6 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       ],
     );
   }
-  List<String> xrayImages = [
-    'assets/xray1.png',
-    'assets/xray2.png',
-  ];
 
   Widget _buildXraysTab() {
     final xrayImages = currentPatient.diagnoses
@@ -395,7 +367,9 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       children: [
         SizedBox(
           height: 130,
-          child: ListView.builder(
+          child: xrayImages.isEmpty
+              ? Center(child: Text(AppLocalizations.of(context)!.translate('no_xray_images'), style: const TextStyle(color: Colors.grey)))
+              : ListView.builder(
             scrollDirection: Axis.horizontal,
             itemCount: xrayImages.length,
             itemBuilder: (context, index) {
@@ -411,23 +385,29 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
           onPressed: () async {
             final newImagePath = await Navigator.push<String>(
               context,
-              MaterialPageRoute(builder: (_) => DentalImageUploadPage()),
+              MaterialPageRoute(builder: (_) =>
+                  DentalImageUploadPage(
+                    onAnalysisComplete: (result) {
+                    },
+                  )),
             );
 
             if (newImagePath != null) {
               final newDiagnosis = Diagnosis(
                 id: uuid.v4(),
                 patientId: currentPatient.id,
-                diagnosisText: "X-Ray Image",
+                diagnosisText: AppLocalizations.of(context)!.translate('xray_image'),
                 date: DateTime.now(),
                 xrayImagePath: newImagePath,
               );
 
-              setState(() {
-                currentPatient.diagnoses.add(newDiagnosis);
-              });
-
               await ApiService.addDiagnosis(newDiagnosis);
+
+              final updatedPatient = await ApiService.fetchPatientDetails(currentPatient.id);
+
+              setState(() {
+                currentPatient = updatedPatient;
+              });
             }
           },
           style: ElevatedButton.styleFrom(
@@ -435,15 +415,11 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          child: const Text("+ Upload X-Ray", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+          child: Text("+ ${AppLocalizations.of(context)!.translate('upload_xray')}", style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         ),
       ],
     );
   }
-
-
-
-
 
   void _showXrayImage(String imagePath) {
     showDialog(
@@ -457,14 +433,14 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
     );
   }
 
-
-
-
-
   Future<void> _attachXrayToDiagnosis(Diagnosis diagnosis) async {
     final newImagePath = await Navigator.push<String>(
       context,
-      MaterialPageRoute(builder: (_) => DentalImageUploadPage()),
+      MaterialPageRoute(builder: (_) => DentalImageUploadPage(
+        onAnalysisComplete: (result) {
+          // يمكنك معالجة النتيجة هنا إذا لزم الأمر
+        },
+      )),
     );
 
     if (newImagePath != null) {
@@ -475,6 +451,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
       await ApiService.updateDiagnosis(diagnosis);
     }
   }
+
   Widget _xrayThumbnail(String imagePath) {
     return GestureDetector(
       onTap: () => _showXrayImage(imagePath),
@@ -483,7 +460,7 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
         height: 110,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12),
-          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
+          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3))],
           image: DecorationImage(
             image: NetworkImage(imagePath),
             fit: BoxFit.cover,
@@ -493,63 +470,152 @@ class _PatientDetailsScreenState extends State<PatientDetailsScreen> {
     );
   }
 
-
-
-
-
-  final TextEditingController _noteController = TextEditingController();
-
   Widget _buildNotesTab() {
-    return Column(
-      children: [
-        ...currentPatient.notes.map((note) {
-          return ListTile(
-            title: Text(note.text),
-            subtitle: Text(DateFormat('MM/dd/yyyy').format(note.date)),
+    return FutureBuilder<List<Note>>(
+      future: ApiService.fetchNotes(currentPatient.id),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        } else if (snapshot.hasError) {
+          return Center(child: Text('${AppLocalizations.of(context)!.translate('error')}: ${snapshot.error}'));
+        } else {
+          final notes = snapshot.data ?? [];
+          return Column(
+            children: [
+              // قائمة الملاحظات
+              if (notes.isNotEmpty)
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: notes.length,
+                    itemBuilder: (context, index) {
+                      final note = notes[index];
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12.0),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE6F7F7),
+                          borderRadius: BorderRadius.circular(12.0),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.2),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: ListTile(
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          title: Text(
+                            note.text,
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 4.0),
+                            child: Text(
+                              DateFormat('MM/dd/yyyy - hh:mm a').format(note.date),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey[600],
+                              ),
+                            ),
+                          ),
+                          trailing: IconButton(
+                            icon: Icon(Icons.delete_outline,
+                                color: const Color(0xFF07BBBB),
+                                size: 22),
+                            onPressed: () async {
+                              try {
+                                await ApiService.deleteNote(currentPatient.id, note.id);
+                                setState(() {});
+                              } catch (e) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text('${AppLocalizations.of(context)!.translate('failed_to_delete_note')}: $e')),
+                                );
+                              }
+                            },
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                )
+              else
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      AppLocalizations.of(context)!.translate('no_notes_yet'),
+                      style: const TextStyle(color: Colors.grey, fontSize: 16),
+                    ),
+                  ),
+                ),
+
+              // مسافة أكبر بين القائمة وحقل الإضافة
+              const SizedBox(height: 24),
+
+              // عنوان قسم إضافة ملاحظة جديدة
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  AppLocalizations.of(context)!.translate('add_new_note'),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1A6B7A)),
+                ),
+              ),
+              const SizedBox(height: 12),
+
+              // حقل إضافة ملاحظة جديدة
+              TextField(
+                controller: _noteController,
+                decoration: InputDecoration(
+                  hintText: AppLocalizations.of(context)!.translate('type_your_note_here'),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFF5CE1E6)),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(color: Color(0xFF07BBBB), width: 1.5),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  filled: true,
+                  fillColor: Colors.white,
+                ),
+                maxLines: 3,
+              ),
+              const SizedBox(height: 16),
+
+              // زر حفظ الملاحظة
+              Align(
+                alignment: Alignment.centerRight,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    if (_noteController.text.isNotEmpty) {
+                      try {
+                        await ApiService.addNote(currentPatient.id, _noteController.text);
+                        _noteController.clear();
+                        // إعادة تحميل الملاحظات بعد الإضافة
+                        setState(() {});
+                      } catch (e) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('${AppLocalizations.of(context)!.translate('failed_to_add_note')}: $e')),
+                        );
+                      }
+                    }
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF07BBBB),
+                    padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    elevation: 2,
+                  ),
+                  child: Text(AppLocalizations.of(context)!.translate('save_note'),
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 14)),
+                ),
+              ),
+
+              const SizedBox(height: 8),
+            ],
           );
-        }).toList(),
-        const SizedBox(height: 10),
-        TextField(
-          controller: _noteController,
-          decoration: InputDecoration(
-            hintText: "Add notes...",
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          ),
-          maxLines: 3,
-        ),
-        const SizedBox(height: 14),
-        Align(
-          alignment: Alignment.centerRight,
-          child: ElevatedButton(
-            onPressed: () async {
-              if (_noteController.text.isNotEmpty) {
-                final newNote = Note(
-                  id: uuid.v4(),
-                  patientId: currentPatient.id,
-                  text: _noteController.text,
-                  date: DateTime.now(),
-                );
-
-                setState(() {
-                  currentPatient.notes.add(newNote);
-                  _noteController.clear();
-                });
-
-                await ApiService.addNote(newNote);
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF07BBBB),
-              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 14),
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            ),
-            child: const Text("Save Note", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-          ),
-        ),
-      ],
+        }
+      },
     );
   }
-
-
-
 }

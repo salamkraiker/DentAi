@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../assets/l10n/app_localizations.dart';
 
 class AboutContent extends StatelessWidget {
   const AboutContent({super.key});
@@ -9,36 +10,34 @@ class AboutContent extends StatelessWidget {
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Text(
-            'About DentAI',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF07BBBB)),
+            AppLocalizations.of(context)!.translate('about_dentai'),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF07BBBB)),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
-            'DentAI is an innovative application that leverages the power of Artificial Intelligence '
-                'to assist dentists and patients in detecting dental issues quickly and accurately. '
-                'Our goal is to enhance dental care by providing fast and reliable diagnostics.',
-            style: TextStyle(fontSize: 16),
+            AppLocalizations.of(context)!.translate('about_content_1'),
+            style: const TextStyle(fontSize: 16),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
-            'Developed by:  DentAI Team',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.teal),
+            AppLocalizations.of(context)!.translate('developed_by'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.teal),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
-            'Contact Us:',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            AppLocalizations.of(context)!.translate('contact_us'),
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
-          SizedBox(height: 8),
-          Text('Email: support@dentai.com'),
-          SizedBox(height: 4),
-          Text('Website: www.dentai.com'),
-          SizedBox(height: 20),
+          const SizedBox(height: 8),
+          Text(AppLocalizations.of(context)!.translate('email_contact')),
+          const SizedBox(height: 4),
+          Text(AppLocalizations.of(context)!.translate('website_contact')),
+          const SizedBox(height: 20),
           Text(
-            '© 2025 DentAI. All rights reserved.',
-            style: TextStyle(fontSize: 14, color: Colors.grey),
+            AppLocalizations.of(context)!.translate('copyright'),
+            style: const TextStyle(fontSize: 14, color: Colors.grey),
           ),
         ],
       ),

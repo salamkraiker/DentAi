@@ -9,7 +9,8 @@ class Patient {
   final String createdAt;
   final List<Diagnosis> diagnoses;
   final List<Note> notes;
-
+  final String? analysisResult;
+  final String? analyzedImagePath;
 
   Patient({
     required this.name,
@@ -22,7 +23,8 @@ class Patient {
     required this.createdAt,
     this.diagnoses = const [],
     this.notes = const [],
-
+    this.analysisResult,
+    this.analyzedImagePath,
   });
 
   factory Patient.fromJson(Map<String, dynamic> json,
@@ -39,6 +41,8 @@ class Patient {
       createdAt: json['created_at'] ?? '',
       diagnoses: diagnoses ?? [],
       notes: notes ?? [],
+      analysisResult: json['analysis_result'],
+      analyzedImagePath: json['analyzed_image_path'],
     );
   }
 }
@@ -59,45 +63,38 @@ class Note {
     return Note(
       id: json['id'].toString(),
       patientId: json['patient'].toString(),
-      text: json['text'] ?? '',
+      text: json['text'],
       date: DateTime.parse(json['date']),
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'patient': patientId,
-      'text': text,
-      'date': date.toIso8601String(),
-    };
-  }
 }
+
+
 class Diagnosis {
-  String id;
+  final String id;
   final String patientId;
-  String diagnosisText;
-  String? xrayImagePath;
-  String? modelImagePath;
+  final String diagnosisText;
   final DateTime date;
+  late final String? xrayImagePath;
+  final String? modelImagePath;
 
   Diagnosis({
     required this.id,
     required this.patientId,
     required this.diagnosisText,
+    required this.date,
     this.xrayImagePath,
     this.modelImagePath,
-    required this.date,
   });
-
 
   factory Diagnosis.fromJson(Map<String, dynamic> json) {
     return Diagnosis(
       id: json['id'].toString(),
-      patientId: json['patient'].toString(),
+      patientId: json['patient_id'].toString(),
       diagnosisText: json['diagnosis_text'] ?? '',
+      date: DateTime.parse(json['date']),
       xrayImagePath: json['xray_image'],
       modelImagePath: json['model_image'],
-      date: DateTime.parse(json['date']),
     );
   }
 

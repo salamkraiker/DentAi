@@ -3,8 +3,12 @@ import 'package:untitled/view/screens/login.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
+import '../../assets/l10n/app_localizations.dart';
+
 class DentalRegisterScreen extends StatefulWidget {
-  const DentalRegisterScreen({super.key});
+  final void Function(String)? onLanguageChanged;
+
+  const DentalRegisterScreen({super.key, this.onLanguageChanged});
 
   @override
   State<DentalRegisterScreen> createState() => _DentalRegisterScreenState();
@@ -18,22 +22,28 @@ class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
   final confirmPasswordController = TextEditingController();
 
   Future<void> _registerUser() async {
+    final loc = AppLocalizations.of(context)!;
+
     final name = nameController.text.trim();
     final phone = phoneController.text.trim();
     final email = emailController.text.trim();
     final password = passwordController.text.trim();
     final confirmPassword = confirmPasswordController.text.trim();
 
-    if (name.isEmpty || phone.isEmpty || email.isEmpty || password.isEmpty || confirmPassword.isEmpty) {
+    if (name.isEmpty ||
+        phone.isEmpty ||
+        email.isEmpty ||
+        password.isEmpty ||
+        confirmPassword.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Please fill in all fields.")),
+        SnackBar(content: Text(loc.translate("please_fill_fields"))),
       );
       return;
     }
 
     if (password != confirmPassword) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Passwords don't match!")),
+        SnackBar(content: Text(loc.translate("passwords_dont_match"))),
       );
       return;
     }
@@ -53,17 +63,25 @@ class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
     if (response.statusCode == 200 || response.statusCode == 201) {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (context) => const DentalLoginScreen()),
+        MaterialPageRoute(
+          builder: (context) => DentalLoginScreen(
+            onLanguageChanged: widget.onLanguageChanged,
+          ),
+        ),
       );
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Registration failed: ${response.body}')),
+        SnackBar(
+            content:
+            Text('${loc.translate("registration_failed")}: ${response.body}')),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final loc = AppLocalizations.of(context)!;
+
     return Scaffold(
       body: Stack(
         children: [
@@ -128,17 +146,17 @@ class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
                               shape: BoxShape.circle,
                             ),
                             child: const Center(
-                              child: Icon(Icons.medical_services,
-                                  color: Colors.white),
+                              child:
+                              Icon(Icons.medical_services, color: Colors.white),
                             ),
                           ),
                         ],
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'DENTAL AI PRO',
-                      style: TextStyle(
+                    Text(
+                      loc.translate('app_name'),
+                      style: const TextStyle(
                         color: Color(0xFF1A6B7A),
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
@@ -146,39 +164,34 @@ class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
                     ),
                     const SizedBox(height: 24),
                     _buildInputField(
-                      icon: Icons.person,
-                      hint: 'Full Name',
-                      obscureText: false,
-                      controller: nameController,
-                    ),
+                        icon: Icons.person,
+                        hint: loc.translate('full_name'),
+                        obscureText: false,
+                        controller: nameController),
                     const SizedBox(height: 16),
                     _buildInputField(
-                      icon: Icons.phone,
-                      hint: 'Phone Number',
-                      obscureText: false,
-                      controller: phoneController,
-                    ),
+                        icon: Icons.phone,
+                        hint: loc.translate('phone_number'),
+                        obscureText: false,
+                        controller: phoneController),
                     const SizedBox(height: 16),
                     _buildInputField(
-                      icon: Icons.email,
-                      hint: 'Email',
-                      obscureText: false,
-                      controller: emailController,
-                    ),
+                        icon: Icons.email,
+                        hint: loc.translate('email'),
+                        obscureText: false,
+                        controller: emailController),
                     const SizedBox(height: 16),
                     _buildInputField(
-                      icon: Icons.lock,
-                      hint: 'Password',
-                      obscureText: true,
-                      controller: passwordController,
-                    ),
+                        icon: Icons.lock,
+                        hint: loc.translate('password'),
+                        obscureText: true,
+                        controller: passwordController),
                     const SizedBox(height: 16),
                     _buildInputField(
-                      icon: Icons.lock_outline,
-                      hint: 'Confirm Password',
-                      obscureText: true,
-                      controller: confirmPasswordController,
-                    ),
+                        icon: Icons.lock_outline,
+                        hint: loc.translate('confirm_password'),
+                        obscureText: true,
+                        controller: confirmPasswordController),
                     const SizedBox(height: 24),
                     ElevatedButton.icon(
                       onPressed: _registerUser,
@@ -186,9 +199,9 @@ class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
                         Icons.app_registration,
                         color: Colors.white,
                       ),
-                      label: const Text(
-                        'Register',
-                        style: TextStyle(color: Colors.white),
+                      label: Text(
+                        loc.translate('register'),
+                        style: const TextStyle(color: Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1A6B7A),
@@ -211,7 +224,7 @@ class _DentalRegisterScreenState extends State<DentalRegisterScreen> {
                             Navigator.pop(context);
                           },
                           icon: const Icon(Icons.login, size: 14),
-                          label: const Text("Log In"),
+                          label: Text(loc.translate("login")),
                         ),
                       ],
                     )

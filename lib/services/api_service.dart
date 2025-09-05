@@ -4,13 +4,12 @@ import '../models/patient.dart';
 import 'local_storage.dart';
 
 class ApiService {
-  static const baseUrl = 'http://127.0.0.1:8000/user_api/';
-  static const baseUrlPatients = 'http://127.0.0.1:8000/';
-  static const baseUrlPatientsInfo = 'http://127.0.0.1:8000/patients';
+  static const baseUrl = 'http://127.0.0.1:8000/user_api';
+  static const baseUrlPatients = 'http://127.0.0.1:8000';
 
   static Future<Map<String, dynamic>> login(String email, String password) async {
     final response = await http.post(
-      Uri.parse('${baseUrl}login/'),
+      Uri.parse('$baseUrl/login/'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'email': email,
@@ -39,7 +38,7 @@ class ApiService {
 
   static Future<Map<String, dynamic>> register(String name, String email, String phone, String password) async {
     final response = await http.post(
-      Uri.parse('${baseUrl}register/'),
+      Uri.parse('$baseUrl/register/'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
         'name': name,
@@ -65,7 +64,7 @@ class ApiService {
     }
 
     final response = await http.post(
-      Uri.parse('${baseUrl}logout/'),
+      Uri.parse('$baseUrl/logout/'),
       headers: {
         'Authorization': 'Token $token',
       },
@@ -87,7 +86,7 @@ class ApiService {
     }
 
     final response = await http.get(
-      Uri.parse('${baseUrl}profile/'),
+      Uri.parse('$baseUrl/profile/'),
       headers: {
         'Authorization': 'Token $token',
         'Content-Type': 'application/json',
@@ -100,10 +99,11 @@ class ApiService {
       throw Exception('Failed to load profile: ${response.body}');
     }
   }
+
   static Future<void> deletePatient(String patientId) async {
     final token = WebLocalStorage.getToken();
     final response = await http.delete(
-      Uri.parse('$baseUrlPatientsInfo/$patientId/delete/'),
+      Uri.parse('$baseUrlPatients/patients/$patientId/delete/'),
       headers: {
         'Authorization': 'Token $token',
       },
@@ -114,12 +114,13 @@ class ApiService {
       throw Exception('Failed to delete patient');
     }
   }
+
   static Future<List<Patient>> fetchPatients() async {
     final token = WebLocalStorage.getToken();
     if (token == null) throw Exception('No token found');
 
     final response = await http.get(
-      Uri.parse('${baseUrlPatients}patients/list/'),
+      Uri.parse('$baseUrlPatients/patients/list/'),
       headers: {
         'Authorization': 'Token $token',
         'Content-Type': 'application/json',
@@ -134,6 +135,7 @@ class ApiService {
       throw Exception('Failed to fetch patients: ${response.body}');
     }
   }
+
   static Future<Patient> fetchPatientDetails(String patientId) async {
     final token = WebLocalStorage.getToken();
     if (token == null) throw Exception('No token found');
@@ -157,6 +159,75 @@ class ApiService {
       throw Exception('Failed to fetch patient details: ${response.body}');
     }
   }
+
+
+
+  static Future<List<Note>> fetchNotes(String patientId) async {
+    final token = WebLocalStorage.getToken();
+    if (token == null) throw Exception('No token found');
+
+    final response = await http.get(
+      Uri.parse('$baseUrlPatients/patients/$patientId/notes/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final notesJson = data['data'] as List;
+      return notesJson.map((json) => Note.fromJson(json)).toList();
+    } else {
+      throw Exception('Failed to fetch notes: ${response.body}');
+    }
+  }
+
+  static Future<void> addNote(String patientId, String text) async {
+    final token = WebLocalStorage.getToken();
+    if (token == null) throw Exception('No token found');
+
+    final response = await http.post(
+      Uri.parse('$baseUrlPatients/patients/$patientId/add-note/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'text': text,
+      }),
+    );
+
+    if (response.statusCode != 201) {
+      throw Exception('Failed to add note: ${response.body}');
+    }
+  }
+
+  static Future<void> deleteNote(String patientId, String noteId) async {
+    final token = WebLocalStorage.getToken();
+    if (token == null) throw Exception('No token found');
+
+    final response = await http.delete(
+      Uri.parse('$baseUrlPatients/patients/$patientId/notes/$noteId/delete/'),
+      headers: {
+        'Authorization': 'Token $token',
+      },
+    );
+
+    if (response.statusCode != 200) {
+      throw Exception('Failed to delete note: ${response.body}');
+    }
+  }
+
+
+
+
+
+
+
+
+
+
   static Future<List<Diagnosis>> fetchDiagnoses(String patientId) async {
     final token = WebLocalStorage.getToken();
     if (token == null) throw Exception('No token found');
@@ -177,31 +248,13 @@ class ApiService {
     }
   }
 
-  static Future<List<Note>> fetchNotes(String patientId) async {
-    final token = WebLocalStorage.getToken();
-    if (token == null) throw Exception('No token found');
 
-    final response = await http.get(
-      Uri.parse('$baseUrlPatients/patients/$patientId/notes/'),
-      headers: {
-        'Authorization': 'Token $token',
-        'Content-Type': 'application/json',
-      },
-    );
-
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body) as List;
-      return data.map((json) => Note.fromJson(json)).toList();
-    } else {
-      throw Exception('Failed to fetch notes: ${response.body}');
-    }
-  }
   static Future<void> addDiagnosis(Diagnosis diagnosis) async {
     final token = WebLocalStorage.getToken();
     if (token == null) throw Exception('No token found');
 
     final response = await http.post(
-      Uri.parse('${baseUrlPatients}diagnoses/'),
+      Uri.parse('$baseUrlPatients/diagnoses/'),
       headers: {
         'Authorization': 'Token $token',
         'Content-Type': 'application/json',
@@ -210,7 +263,6 @@ class ApiService {
         'patient': diagnosis.patientId,
         'diagnosis_text': diagnosis.diagnosisText,
         'xray_image': diagnosis.xrayImagePath,
-        'model_image': diagnosis.modelImagePath,
         'date': diagnosis.date.toIso8601String(),
       }),
     );
@@ -224,7 +276,7 @@ class ApiService {
     if (token == null) throw Exception('No token found');
 
     final response = await http.put(
-      Uri.parse('${baseUrlPatients}diagnoses/${diagnosis.id}/update/'),
+      Uri.parse('$baseUrlPatients/diagnoses/${diagnosis.id}/update/'),
       headers: {
         'Authorization': 'Token $token',
         'Content-Type': 'application/json',
@@ -242,38 +294,16 @@ class ApiService {
       throw Exception('Failed to update diagnosis: ${response.body}');
     }
   }
-  static Future<void> addNote(Note note) async {
-    final token = WebLocalStorage.getToken();
-    if (token == null) throw Exception('No token found');
 
-    final response = await http.post(
-      Uri.parse('${baseUrlPatients}notes/create/'),
-      headers: {
-        'Authorization': 'Token $token',
-        'Content-Type': 'application/json',
-      },
-      body: jsonEncode({
-        'patient': note.patientId,
-        'text': note.text,
-        'date': note.date.toIso8601String(),
-      }),
-    );
-
-    if (response.statusCode != 201) {
-      throw Exception('Failed to add note: ${response.body}');
-    }
-  }
-////////////////////////////////////
   static Future<Patient> updatePatient(
       String patientId,
-      Map<String, dynamic> data
-      ) async {
+      Map<String, dynamic> data)
+  async {
     final token = WebLocalStorage.getToken();
     if (token == null) throw Exception('Token not found');
 
     final response = await http.put(
-      Uri.parse('$baseUrlPatientsInfo/$patientId/update/'),
-
+      Uri.parse('$baseUrlPatients/patients/$patientId/update/'),
       headers: {
         'Authorization': 'Token $token',
         'Content-Type': 'application/json',
@@ -289,4 +319,42 @@ class ApiService {
     }
   }
 
+  static Future<void> saveAnalysisResults(String patientId, String? diagnosis, String? analyzedImagePath) async {
+    final token = WebLocalStorage.getToken();
+    if (token == null) throw Exception('No token found');
+
+    final response = await http.post(
+      Uri.parse('$baseUrlPatients/patients/$patientId/analysis/save/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({
+        'diagnosis': diagnosis ?? 'No diagnosis available',
+        'analyzed_image_path': analyzedImagePath ?? '',
+      }),
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to save analysis results: ${response.body}');
+    }
+  }
+  static Future<Map<String, dynamic>> getAnalysisResults(String patientId) async {
+    final token = WebLocalStorage.getToken();
+    if (token == null) throw Exception('No token found');
+
+    final response = await http.get(
+      Uri.parse('$baseUrlPatients/patients/$patientId/analysis/'),
+      headers: {
+        'Authorization': 'Token $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Failed to get analysis results: ${response.body}');
+    }
+  }
 }

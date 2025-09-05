@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class LanguageContent extends StatelessWidget {
+class LanguageContent extends StatefulWidget {
   final String currentLanguage;
   final ValueChanged<String> onLanguageChanged;
 
@@ -9,6 +9,26 @@ class LanguageContent extends StatelessWidget {
     required this.currentLanguage,
     required this.onLanguageChanged,
   });
+
+  @override
+  State<LanguageContent> createState() => _LanguageContentState();
+}
+
+class _LanguageContentState extends State<LanguageContent> {
+  late String currentLanguage;
+
+  @override
+  void initState() {
+    super.initState();
+    currentLanguage = widget.currentLanguage;
+  }
+
+  void _changeLanguage(String languageCode) {
+    setState(() {
+      currentLanguage = languageCode;
+    });
+    widget.onLanguageChanged(languageCode);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +65,7 @@ class LanguageContent extends StatelessWidget {
       groupValue: currentLanguage,
       onChanged: (value) {
         if (value != null) {
-          onLanguageChanged(value);
+          _changeLanguage(value);
         }
       },
       activeColor: Colors.teal,

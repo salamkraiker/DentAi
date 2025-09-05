@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../assets/l10n/app_localizations.dart';
 
 class PrivacyContent extends StatelessWidget {
   const PrivacyContent({super.key});
@@ -9,23 +10,20 @@ class PrivacyContent extends StatelessWidget {
       padding: const EdgeInsets.all(20.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: const [
+        children: [
           Text(
-            'Privacy & Security',
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF07BBBB)),
+            AppLocalizations.of(context)!.translate('privacy_security'),
+            style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF07BBBB)),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
-            '• Your data is stored securely and used only for analysis purposes.\n'
-                '• We do not share your information with third parties.\n'
-                '• You can request data deletion anytime.\n'
-                '• Our application complies with data protection regulations to ensure your privacy.',
-            style: TextStyle(fontSize: 16),
+            AppLocalizations.of(context)!.translate('privacy_content_1'),
+            style: const TextStyle(fontSize: 16),
           ),
-          SizedBox(height: 20),
+          const SizedBox(height: 20),
           Text(
-            'For more details, please review our privacy policy on our website.',
-            style: TextStyle(fontSize: 16, color: Colors.grey),
+            AppLocalizations.of(context)!.translate('privacy_content_2'),
+            style: const TextStyle(fontSize: 16, color: Colors.grey),
           ),
         ],
       ),

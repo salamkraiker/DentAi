@@ -4,10 +4,12 @@ import 'package:untitled/view/screens/register.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 
+import '../../assets/l10n/app_localizations.dart';
 import '../../services/api_service.dart';
 
 class DentalLoginScreen extends StatefulWidget {
-  const DentalLoginScreen({super.key});
+  final Function(String)? onLanguageChanged; // ✅ إضافة لتغيير اللغة
+  const DentalLoginScreen({super.key, this.onLanguageChanged});
 
   @override
   State<DentalLoginScreen> createState() => _DentalLoginScreenState();
@@ -26,6 +28,8 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!; // للوصول للترجمة
+
     return Scaffold(
       body: Stack(
         children: [
@@ -56,7 +60,6 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Logo and title
                     SizedBox(
                       height: 120,
                       width: 120,
@@ -99,9 +102,9 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    const Text(
-                      'DENTAL AI PRO',
-                      style: TextStyle(
+                    Text(
+                      t.translate('app_name'),
+                      style: const TextStyle(
                         color: Color(0xFF1A6B7A),
                         fontSize: 24,
                         fontWeight: FontWeight.w700,
@@ -111,14 +114,14 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                     _buildInputField(
                       controller: _emailController,
                       icon: Icons.email_outlined,
-                      hint: 'Email',
+                      hint: t.translate('email'),
                       obscureText: false,
                     ),
                     const SizedBox(height: 16),
                     _buildInputField(
                       controller: _passwordController,
                       icon: Icons.lock_outline,
-                      hint: 'Password',
+                      hint: t.translate('password'),
                       obscureText: true,
                     ),
                     const SizedBox(height: 24),
@@ -128,7 +131,8 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                         final password = _passwordController.text;
 
                         try {
-                          final response = await ApiService.login(email, password);
+                          final response =
+                          await ApiService.login(email, password);
                           if (!context.mounted) return;
 
                           final token = response['token'];
@@ -136,8 +140,13 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
 
                           Navigator.pushReplacement(
                             context,
-                            MaterialPageRoute(builder: (context) =>  HomeScreen(isDarkMode: false,
-                              onThemeChanged: (bool ) {  },)),
+                            MaterialPageRoute(
+                              builder: (context) => HomeScreen(
+                                isDarkMode: false,
+                                onThemeChanged: (bool _) {},
+                                onLanguageChanged: widget.onLanguageChanged ?? (String value) {},
+                              ),
+                            ),
                           );
                         } catch (e) {
                           print('Login error: $e');
@@ -146,12 +155,12 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                           showDialog(
                             context: context,
                             builder: (context) => AlertDialog(
-                              title: const Text('Login Failed'),
-                              content: const Text('Check your email and password.'),
+                              title: Text(t.translate('login_failed')),
+                              content: Text(t.translate('login_error_msg')),
                               actions: [
                                 TextButton(
                                   onPressed: () => Navigator.pop(context),
-                                  child: const Text('OK'),
+                                  child: Text(t.translate('ok')),
                                 ),
                               ],
                             ),
@@ -162,9 +171,9 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                         Icons.login,
                         color: Colors.white,
                       ),
-                      label: const Text(
-                        'Log in',
-                        style: TextStyle(color: Colors.white),
+                      label: Text(
+                        t.translate('login'),
+                        style: const TextStyle(color: Colors.white),
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1A6B7A),
@@ -173,7 +182,8 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+                        textStyle:
+                        const TextStyle(fontWeight: FontWeight.w600),
                         shadowColor: const Color(0x665CE1E6),
                         elevation: 12,
                       ),
@@ -187,20 +197,21 @@ class _DentalLoginScreenState extends State<DentalLoginScreen> {
                             Navigator.push(
                               context,
                               MaterialPageRoute(
-                                builder: (context) =>
-                                const DentalRegisterScreen(),
+                                builder: (context) => DentalRegisterScreen(
+                                  onLanguageChanged: widget.onLanguageChanged,
+                                ),
                               ),
                             );
                           },
                           icon: const Icon(Icons.person_add_alt, size: 14),
-                          label: const Text('Create account'),
+                          label: Text(t.translate('create_account')),
                         ),
                         TextButton.icon(
                           onPressed: () {
                             // forgot password logic here
                           },
                           icon: const Icon(Icons.vpn_key, size: 14),
-                          label: const Text('Forgot password'),
+                          label: Text(t.translate('forgot_password')),
                         ),
                       ],
                     )
@@ -240,3 +251,4 @@ Widget _buildInputField({
     ),
   );
 }
+//git remote add origin https://github.com/mayagrita/back_end_Dentproject.git

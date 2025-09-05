@@ -32,14 +32,17 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   dotted_border: ^2.0.0
   file_picker: ^8.3.2
   http: ^1.4.0
   flutter_svg: ^2.0.7
   get_storage: ^2.1.1
-  intl: ^0.18.1
+  intl: ^0.19.0
   uuid: ^3.0.7
   shared_preferences: ^2.2.2
+  image: ^3.2.0
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
   cupertino_icons: ^1.0.2
@@ -73,6 +76,8 @@ flutter:
       - lib/assets/images/ai_tooth.jpg
       - lib/assets/images/data_security.jpg
       - lib/assets/images/
+      - lib/assets/l10n/en.json
+      - lib/assets/l10n/ar.json
 
 
   #   - images/a_dot_ham.jpeg

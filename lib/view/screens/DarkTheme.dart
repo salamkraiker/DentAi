@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../assets/l10n/app_localizations.dart';
 
 class DarkThemeContent extends StatelessWidget {
   final bool isDarkMode;
@@ -17,9 +18,9 @@ class DarkThemeContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Dark Theme',
-            style: TextStyle(
+          Text(
+            AppLocalizations.of(context)!.translate('dark_theme'),
+            style: const TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
               color: Color(0xFF07BBBB),
@@ -27,14 +28,14 @@ class DarkThemeContent extends StatelessWidget {
           ),
           const SizedBox(height: 20),
           SwitchListTile(
-            title: const Text('Enable Dark Mode'),
+            title: Text(AppLocalizations.of(context)!.translate('enable_dark_mode')),
             value: isDarkMode,
             onChanged: onThemeChanged,
           ),
           const SizedBox(height: 20),
-          const Text(
-            'Switch between light and dark modes to reduce eye strain and save battery on supported devices.',
-            style: TextStyle(fontSize: 16),
+          Text(
+            AppLocalizations.of(context)!.translate('dark_theme_description'),
+            style: const TextStyle(fontSize: 16),
           ),
         ],
       ),
